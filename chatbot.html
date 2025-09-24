@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sara Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes blob-move {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-40px) scale(1.1); }
+        }
+        
+        @keyframes fade-in-up {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #1e3a8a, #4c1d95, #3b0764, #1e3a8a);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .glass-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #a5b4fc, #fbcfe8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #chatbox::-webkit-scrollbar { width: 8px; }
+        #chatbox::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 10px; }
+        #chatbox::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
+        #chatbox::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.5); }
+        
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(50px);
+            opacity: 0.4;
+        }
+        .message-bubble {
+            animation: fade-in-up 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body class="text-gray-100 overflow-hidden">
+    <!-- Animated Blobs -->
+    <div class="absolute top-0 -left-4 w-72 h-72 bg-purple-400 rounded-full blob" style="animation: blob-move 10s infinite alternate;"></div>
+    <div class="absolute bottom-0 -right-4 w-72 h-72 bg-blue-300 rounded-full blob" style="animation: blob-move 12s infinite alternate-reverse; animation-delay: 2s;"></div>
+
+
+    <div id="app" class="relative flex flex-col h-screen items-center justify-center p-4 z-10">
+        <div class="glass-container shadow-2xl rounded-3xl w-full max-w-2xl h-full max-h-[700px] flex flex-col overflow-hidden">
+            
+            <header class="flex items-center justify-between p-5 border-b border-white/20 flex-shrink-0">
+                <div class="flex items-center space-x-4">
+                    <div class="relative flex items-center justify-center w-14 h-14 bg-white/10 rounded-full shadow-lg">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold gradient-text">Sara Assistant</h1>
+                        <p class="text-sm text-white/70">Ask me anything!</p>
+                    </div>
+                </div>
+            </header>
+
+            <main id="chatbox" class="flex-1 p-6 space-y-6 overflow-y-auto">
+                <div class="message-bubble">
+                    <div class="flex items-start gap-3">
+                        <div class="flex-shrink-0 w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                        </div>
+                        <div class="bg-white/20 p-4 rounded-xl max-w-lg shadow-md">
+                            <p class="text-sm">Hello! I'm Sara, your AI assistant. You can ask me anything. How can I help you today?</p>
+                        </div>
+                    </div>
+                    <div id="suggestion-chips" class="flex flex-wrap gap-2 mt-4 ml-12">
+                        <button class="suggestion-chip">Tell me a fun fact</button>
+                        <button class="suggestion-chip">What's the weather like?</button>
+                        <button class="suggestion-chip">Explain quantum computing</button>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="p-4 border-t border-white/20">
+                <div class="relative">
+                    <input type="text" id="userInput" placeholder="Ask me anything..." class="w-full pl-5 pr-14 py-4 bg-white/10 border border-transparent rounded-full focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-shadow placeholder-white/50">
+                    <button id="sendButton" class="absolute inset-y-0 right-2.5 flex items-center justify-center w-11 h-11 text-white bg-gradient-to-r from-blue-500 to-purple-600 rounded-full hover:scale-110 transform transition-transform duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white/10 focus:ring-blue-400">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        const chatbox = document.getElementById('chatbox');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const suggestionChipsContainer = document.getElementById('suggestion-chips');
+        const apiKey = "AIzaSyBZegvTeUvR-2KX1Lqvq0f8uBJJ8tB0rwo"; 
+
+        let chatHistory = [];
+        const systemPrompt = "You are an AI assistant named Sara. When asked who you are, you should say you were trained by Saurav. You are also a large language model, trained by Google. Your goal is to be a helpful and friendly assistant, answering the user's questions accurately and conversationally. Use the information from the search results to provide the best possible answer. Avoid making up information.";
+
+        async function fetchWithBackoff(url, options, maxRetries = 5) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status === 429 || response.status >= 500) throw new Error(`API Error: ${response.status}`);
+                    return response;
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+        
+        const sendMessage = async (messageText) => {
+            const userMessage = messageText || userInput.value.trim();
+            if (!userMessage) return;
+
+            addMessageToChatbox(userMessage, 'user');
+            if (!messageText) userInput.value = '';
+            
+            suggestionChipsContainer.style.display = 'none';
+
+            chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
+            const typingIndicator = showTypingIndicator();
+
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: chatHistory,
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    tools: [{ "google_search": {} }],
+                };
+
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                let botResponse = "Sorry, I couldn't get a response. Please try again.";
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    botResponse = candidate.content.parts[0].text;
+                } else {
+                     console.error("Invalid response structure:", result);
+                }
+
+                typingIndicator.remove();
+                addMessageToChatbox(botResponse, 'bot');
+                chatHistory.push({ role: "model", parts: [{ text: botResponse }] });
+
+            } catch (error) {
+                console.error('Error fetching from Gemini API:', error);
+                typingIndicator.remove();
+                addMessageToChatbox('An error occurred. Please check the console for details.', 'bot', true);
+            }
+        };
+
+        const addMessageToChatbox = (message, sender, isError = false) => {
+            const messageWrapper = document.createElement('div');
+            messageWrapper.className = 'message-bubble';
+            
+            if (sender === 'user') {
+                messageWrapper.innerHTML = `
+                <div class="flex items-start gap-3 justify-end">
+                    <div class="bg-blue-500 text-white p-4 rounded-xl max-w-lg shadow-lg">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <div class="flex-shrink-0 w-10 h-10 bg-white/30 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </div>
+                </div>`;
+            } else { 
+                const bgColor = isError ? 'bg-red-500/50' : 'bg-white/20';
+                const textColor = isError ? 'text-white' : '';
+                messageWrapper.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0 w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <div class="${bgColor} ${textColor} p-4 rounded-xl max-w-lg shadow-md">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                </div>`;
+            }
+            chatbox.appendChild(messageWrapper);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        };
+
+        const showTypingIndicator = () => {
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'message-bubble';
+            typingIndicator.innerHTML = `
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </div>
+                <div class="bg-white/20 p-4 rounded-xl max-w-lg flex items-center space-x-1 shadow-md">
+                    <span class="w-2.5 h-2.5 bg-white/50 rounded-full animate-pulse" style="animation-delay: 0s;"></span>
+                    <span class="w-2.5 h-2.5 bg-white/50 rounded-full animate-pulse" style="animation-delay: 0.2s;"></span>
+                    <span class="w-2.5 h-2.5 bg-white/50 rounded-full animate-pulse" style="animation-delay: 0.4s;"></span>
+                </div>
+            </div>`;
+            chatbox.appendChild(typingIndicator);
+            chatbox.scrollTop = chatbox.scrollHeight;
+            return typingIndicator;
+        };
+
+        // Event listeners
+        sendButton.addEventListener('click', () => sendMessage());
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        
+        // Add styles and event listeners for suggestion chips
+        document.querySelectorAll('.suggestion-chip').forEach(chip => {
+            chip.classList.add('bg-white/10', 'backdrop-blur-sm', 'text-white/80', 'text-xs', 'font-medium', 'px-3', 'py-1.5', 'rounded-full', 'cursor-pointer', 'transition-all', 'hover:bg-white/20', 'hover:scale-105');
+            chip.addEventListener('click', () => {
+                sendMessage(chip.textContent);
+            });
+        });
+    </script>
+</body>
+</html>
+
